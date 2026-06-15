@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gestão CV">
+<meta name="theme-color" content="#1A5FA8">
+<link rel="manifest" href="manifest.json">
+<title>Gestão CV</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F7F6F3;--surf:#FFF;--surf2:#F0EEE9;--brd:#E2DED6;--brd2:#C8C3B8;
+  --tx:#1A1917;--tx2:#6B6760;--tx3:#A09C96;
+  --bl:#1A5FA8;--bl-bg:#EBF2FB;--bl-br:#B5CFF0;
+  --gn:#2E7D4F;--gn-bg:#E8F5EE;--gn-br:#A3D4B5;
+  --am:#8A5A00;--am-bg:#FDF3DC;--am-br:#F0D080;
+  --rd:#9B2626;--rd-bg:#FDEAEA;--rd-br:#F0B0B0;
+  --r:8px;--rl:12px;
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+body{background:var(--bg);color:var(--tx);min-height:100vh;min-height:100dvh;overflow-x:hidden}
+
+/* HEADER */
+.hdr{background:var(--surf);border-bottom:1px solid var(--brd);padding:0 16px;padding-top:env(safe-area-inset-top);display:flex;align-items:center;gap:10px;height:calc(52px + env(safe-area-inset-top));position:sticky;top:0;z-index:100}
+.logo{font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.logo span{color:var(--bl)}
+.sbadge{font-size:10px;padding:2px 8px;border-radius:20px;background:var(--gn-bg);color:var(--gn);border:1px solid var(--gn-br);white-space:nowrap;margin-left:auto}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--brd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:100}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px;border:none;background:transparent;cursor:pointer;gap:3px;min-width:0;position:relative}
+.bnav-btn.active .bi{color:var(--bl)}
+.bnav-btn.active .bl{color:var(--bl);font-weight:600}
+.bi{font-size:18px;line-height:1;color:var(--tx3)}
+.bl{font-size:9px;color:var(--tx3);white-space:nowrap}
+.more-menu{display:none;position:fixed;bottom:calc(56px + env(safe-area-inset-bottom));left:0;right:0;background:var(--surf);border-top:1px solid var(--brd);z-index:99;padding:8px 0}
+.more-menu.open{display:block}
+.more-item{padding:12px 20px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--tx)}
+.more-item:hover,.more-item:active{background:var(--surf2)}
+.more-item.active{color:var(--bl);font-weight:500}
+
+/* MAIN */
+.main{padding:16px;padding-bottom:calc(72px + env(safe-area-inset-bottom));max-width:600px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+.pg-title{font-size:17px;font-weight:600;margin-bottom:14px}
+
+/* COMPONENTS */
+.card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);padding:14px 16px;margin-bottom:12px}
+.mc{background:var(--surf2);border-radius:var(--r);padding:11px 13px}
+.mc-l{font-size:10px;color:var(--tx3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+.mc-v{font-size:20px;font-weight:600;line-height:1.1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sec-l{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--tx2);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px;font-family:inherit;-webkit-appearance:none;appearance:none}
+.field input:focus,.field select:focus{outline:none;border-color:var(--bl)}
+.rrow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--brd)}
+.rrow:last-child{border:none}
+.rl{font-size:13px;color:var(--tx2)}
+.rv{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+hr.dv{border:none;border-top:1px solid var(--brd);margin:10px 0}
+.btn{padding:11px 16px;border:1px solid var(--brd2);border-radius:var(--r);background:var(--surf);color:var(--tx);cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-appearance:none;width:100%;margin-bottom:8px}
+.btn-p{background:var(--bl);color:#fff;border-color:var(--bl)}
+.btn-p:active{background:#154d8a}
+.btn-d{border-color:var(--rd-br);color:var(--rd);background:transparent}
+.rbox{background:var(--bl-bg);border:1px solid var(--bl-br);border-radius:var(--rl);padding:16px;text-align:center;margin-bottom:12px}
+.rprice{font-size:34px;font-weight:700;color:var(--bl);font-variant-numeric:tabular-nums}
+.rsub{font-size:12px;color:var(--tx2);margin-top:4px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.bg{background:var(--gn-bg);color:var(--gn);border:1px solid var(--gn-br)}
+.ba{background:var(--am-bg);color:var(--am);border:1px solid var(--am-br)}
+.br{background:var(--rd-bg);color:var(--rd);border:1px solid var(--rd-br)}
+
+/* KANBAN - scroll horizontal no mobile */
+.kanban-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+.kanban{display:flex;gap:10px;min-width:max-content}
+.kcol{background:var(--surf2);border:1px solid var(--brd);border-radius:var(--rl);padding:10px;width:200px;flex-shrink:0;transition:border-color .15s,background .15s}
+.kcol.drag-over{border-color:var(--bl);background:var(--bl-bg)}
+.kcol-t{font-size:10px;font-weight:700;color:var(--tx2);text-align:center;padding-bottom:7px;border-bottom:1px solid var(--brd);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.kcard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:9px 11px;margin-bottom:6px;font-size:12px;cursor:grab;user-select:none}
+.kcard-t{font-weight:500;color:var(--tx);margin-bottom:2px}
+.kcard-s{color:var(--tx3);font-size:11px;margin-bottom:6px}
+.kadd{width:100%;border:1px dashed var(--brd2);border-radius:var(--r);background:transparent;padding:7px;font-size:11px;color:var(--tx3);cursor:pointer;margin-top:4px}
+
+/* LISTA DE VENDAS - cards no mobile */
+.venda-card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);padding:13px 15px;margin-bottom:10px}
+.venda-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.venda-cli{font-size:14px;font-weight:600}
+.venda-serv{font-size:12px;color:var(--tx2);margin-bottom:6px}
+.venda-row{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:2px}
+.venda-val{font-size:16px;font-weight:700;color:var(--bl)}
+
+/* INSUMOS */
+.ins-card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:11px 13px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.ins-n{font-size:13px;font-weight:500;flex:1;min-width:0}
+.ins-u{font-size:11px;color:var(--tx3)}
+.ins-c{font-size:14px;font-weight:700;color:var(--bl);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* CENÁRIOS */
+.scen{border-radius:var(--r);padding:13px 15px;margin-bottom:8px;border:1px solid}
+.sdot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.slbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.sval{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* MODAL */
+#modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end}
+#modal-ov.open{display:flex}
+#modal-box{background:var(--surf);border-radius:var(--rl) var(--rl) 0 0;padding:20px 18px;width:100%;max-height:90dvh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.modal-handle{width:40px;height:4px;background:var(--brd2);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:14px}
+
+/* CHECKLIST */
+.chk-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--brd)}
+.chk-item:last-child{border:none}
+.chk-item input[type=checkbox]{width:20px;height:20px;cursor:pointer;accent-color:var(--bl);flex-shrink:0}
+.chk-item label{font-size:14px;cursor:pointer;flex:1}
+.chk-item.done label{text-decoration:line-through;color:var(--tx3)}
+
+/* BANNER INSTALAR */
+#install-banner{display:none;position:fixed;top:calc(52px + env(safe-area-inset-top));left:0;right:0;background:var(--bl);color:#fff;padding:11px 16px;z-index:99;align-items:center;gap:10px;font-size:13px}
+#install-banner.show{display:flex}
+#install-banner button{margin-left:auto;padding:6px 14px;border:1px solid rgba(255,255,255,.5);border-radius:20px;background:transparent;color:#fff;font-size:12px;cursor:pointer;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">Gestão <span>CV</span></div>
+  <span class="sbadge" id="sbadge">Salvo ✓</span>
+</div>
+
+<div id="install-banner">
+  📲 Adicione à tela inicial para usar como app
+  <button onclick="installApp()">Instalar</button>
+  <button onclick="document.getElementById('install-banner').classList.remove('show')" style="border:none;background:transparent;color:rgba(255,255,255,.7);font-size:18px;padding:0">×</button>
+</div>
+
+<main class="main">
+
+<!-- CUSTOS -->
+<div class="page active" id="page-custos">
+  <div class="pg-title">Custos Fixos & Hora</div>
+  <div class="card">
+    <div class="sec-l">Mão de obra</div>
+    <div class="grid2">
+      <div class="field"><label>Nº funcionários</label><input type="number" id="c-func" value="8" inputmode="numeric" oninput="calcC()"></div>
+      <div class="field"><label>Salário médio (R$)</label><input type="number" id="c-sal" value="2800" inputmode="decimal" oninput="calcC()"></div>
+      <div class="field" style="grid-column:1/-1"><label>Encargos e provisões (%)</label><input type="number" id="c-enc" value="70" inputmode="decimal" oninput="calcC()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Estrutura e frota</div>
+    <div class="grid2">
+      <div class="field"><label>Aluguel (R$)</label><input type="number" id="c-alug" value="3800" inputmode="decimal" oninput="calcC()"></div>
+      <div class="field"><label>Nº veículos</label><input type="number" id="c-veic" value="3" inputmode="numeric" oninput="calcC()"></div>
+      <div class="field"><label>Valor médio veículo (R$)</label><input type="number" id="c-vval" value="25000" inputmode="decimal" oninput="calcC()"></div>
+      <div class="field"><label>Depreciação anual (%)</label><input type="number" id="c-dep" value="20" inputmode="decimal" oninput="calcC()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Consumo e licenças</div>
+    <div class="grid2">
+      <div class="field"><label>Energia elétrica (R$)</label><input type="number" id="c-en" value="1200" inputmode="decimal" oninput="calcC()"></div>
+      <div class="field"><label>Internet/Água/Outros (R$)</label><input type="number" id="c-int" value="580" inputmode="decimal" oninput="calcC()"></div>
+      <div class="field"><label>Limpeza/Cozinha (R$)</label><input type="number" id="c-limp" value="780" inputmode="decimal" oninput="calcC()"></div>
+      <div class="field"><label>Parcelamento DAS (R$)</label><input type="number" id="c-das" value="1000" inputmode="decimal" oninput="calcC()"></div>
+      <div class="field"><label>Escritório contábil (R$)</label><input type="number" id="c-cont" value="350" inputmode="decimal" oninput="calcC()"></div>
+      <div class="field"><label>IPVA (R$)</label><input type="number" id="c-ipva" value="340" inputmode="decimal" oninput="calcC()"></div>
+      <div class="field"><label>Manutenção máquinas (R$)</label><input type="number" id="c-man" value="1950" inputmode="decimal" oninput="calcC()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Capacidade produtiva</div>
+    <div class="grid2">
+      <div class="field"><label>Dias úteis / mês</label><input type="number" id="c-dias" value="22" inputmode="numeric" oninput="calcC()"></div>
+      <div class="field"><label>Horas / dia</label><input type="number" id="c-horas" value="8" inputmode="numeric" oninput="calcC()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Resumo</div>
+    <div class="rrow"><span class="rl">Custo real da folha</span><span class="rv" id="r-folha">—</span></div>
+    <div class="rrow"><span class="rl">Depreciação frota</span><span class="rv" id="r-dep">—</span></div>
+    <div class="rrow"><span class="rl">Demais custos fixos</span><span class="rv" id="r-out">—</span></div>
+    <hr class="dv">
+    <div class="rrow"><span class="rl" style="font-weight:700">Total / mês</span><span class="rv" style="font-size:18px;color:var(--bl)" id="r-tot">—</span></div>
+    <div style="height:10px"></div>
+    <div class="grid2">
+      <div class="mc"><div class="mc-l">Horas / mês</div><div class="mc-v" id="r-ht">—</div></div>
+      <div class="mc"><div class="mc-l">Custo da hora</div><div class="mc-v" style="color:var(--bl)" id="r-hora">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- INSUMOS -->
+<div class="page" id="page-insumos">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div class="pg-title" style="margin:0">Insumos</div>
+    <button class="btn btn-p" style="width:auto;margin:0;padding:9px 16px" onclick="addInsModal()">+ Novo</button>
+  </div>
+  <div id="ins-list"></div>
+</div>
+
+<!-- CALCULADORA -->
+<div class="page" id="page-orcamento">
+  <div class="pg-title">Calculadora</div>
+  <div class="card">
+    <div class="sec-l">Identificação</div>
+    <div class="field"><label>Cliente</label><input type="text" id="o-cli" placeholder="Nome do cliente"></div>
+    <div class="field"><label>Serviço</label><input type="text" id="o-desc" placeholder="Ex: Fachada ACM 3m × 1,5m"></div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Dimensões</div>
+    <div class="grid2">
+      <div class="field"><label>Largura (m)</label><input type="number" id="o-larg" value="2" step="0.01" inputmode="decimal" oninput="calcO()"></div>
+      <div class="field"><label>Altura (m)</label><input type="number" id="o-alt" value="1" step="0.01" inputmode="decimal" oninput="calcO()"></div>
+    </div>
+    <div class="grid2">
+      <div class="mc"><div class="mc-l">Área total</div><div class="mc-v" id="o-area">2,00 m²</div></div>
+      <div class="mc"><div class="mc-l">c/ 15% perda</div><div class="mc-v" id="o-areap">2,30 m²</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Material</div>
+    <div class="field"><label>Insumo principal</label><select id="o-mat" onchange="calcO()"></select></div>
+    <div class="field"><label>Material complementar — total (R$)</label><input type="number" id="o-mat2" value="0" inputmode="decimal" oninput="calcO()"></div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Tempo de produção (minutos)</div>
+    <div class="grid2">
+      <div class="field"><label>Plotter grande</label><input type="number" id="o-t1" value="20" inputmode="numeric" oninput="calcO()"></div>
+      <div class="field"><label>Plotter pequeno</label><input type="number" id="o-t2" value="0" inputmode="numeric" oninput="calcO()"></div>
+      <div class="field"><label>CNC</label><input type="number" id="o-t3" value="0" inputmode="numeric" oninput="calcO()"></div>
+      <div class="field"><label>Acabamento</label><input type="number" id="o-t4" value="45" inputmode="numeric" oninput="calcO()"></div>
+      <div class="field"><label>Instalação</label><input type="number" id="o-t5" value="60" inputmode="numeric" oninput="calcO()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Markup</div>
+    <div class="grid3">
+      <div class="field"><label>Simples (%)</label><input type="number" id="o-imp" value="6" inputmode="decimal" oninput="calcO()"></div>
+      <div class="field"><label>Comissão (%)</label><input type="number" id="o-com" value="4" inputmode="decimal" oninput="calcO()"></div>
+      <div class="field"><label>Lucro (%)</label><input type="number" id="o-luc" value="20" inputmode="decimal" oninput="calcO()"></div>
+    </div>
+  </div>
+  <div class="rbox">
+    <div style="font-size:12px;color:var(--tx2);margin-bottom:4px">Preço sugerido de venda</div>
+    <div class="rprice" id="o-preco">R$ 0,00</div>
+    <div class="rsub" id="o-det">—</div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Composição</div>
+    <div class="rrow"><span class="rl">Material principal</span><span class="rv" id="rr-m1">—</span></div>
+    <div class="rrow"><span class="rl">Mat. complementar</span><span class="rv" id="rr-m2">—</span></div>
+    <div class="rrow"><span class="rl" style="font-weight:600">Subtotal materiais</span><span class="rv" id="rr-ms">—</span></div>
+    <hr class="dv">
+    <div class="rrow"><span class="rl">Custo de tempo total</span><span class="rv" id="rr-ts">—</span></div>
+    <div class="rrow"><span class="rl" style="font-weight:600">Custo direto</span><span class="rv" id="rr-dir">—</span></div>
+  </div>
+  <button class="btn btn-p" onclick="enviarCot()">Enviar para cotação →</button>
+  <button class="btn" onclick="copiarPreco()">Copiar preço</button>
+</div>
+
+<!-- FLUXO -->
+<div class="page" id="page-fluxo">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div class="pg-title" style="margin:0">Fluxo de Caixa</div>
+    <button class="btn btn-p" style="width:auto;margin:0;padding:9px 16px" onclick="addVendaModal()">+ Nova</button>
+  </div>
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="mc"><div class="mc-l">Faturamento</div><div class="mc-v" style="color:var(--bl)" id="f-fat">R$ 0</div></div>
+    <div class="mc"><div class="mc-l">Lucro bruto</div><div class="mc-v" style="color:var(--gn)" id="f-luc">R$ 0</div></div>
+    <div class="mc"><div class="mc-l">Custo total</div><div class="mc-v" id="f-cust">R$ 0</div></div>
+    <div class="mc"><div class="mc-l">Margem média</div><div class="mc-v" id="f-mg">0%</div></div>
+  </div>
+  <div id="vendas-list"><div style="text-align:center;color:var(--tx3);padding:32px">Nenhuma venda registrada.</div></div>
+</div>
+
+<!-- KANBAN -->
+<div class="page" id="page-kanban">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div class="pg-title" style="margin:0">Kanban</div>
+    <button class="btn btn-p" style="width:auto;margin:0;padding:9px 16px" onclick="addCardModal('briefing')">+ Pedido</button>
+  </div>
+  <div class="kanban-wrap">
+    <div class="kanban">
+      <div class="kcol" id="kcol-briefing" ondrop="drop(event,'briefing')" ondragover="allowDrop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)">
+        <div class="kcol-t">Briefing & Arte</div><div id="kzone-briefing"></div>
+        <button class="kadd" onclick="addCardModal('briefing')">+ Adicionar</button>
+      </div>
+      <div class="kcol" id="kcol-aprov" ondrop="drop(event,'aprov')" ondragover="allowDrop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)">
+        <div class="kcol-t">Aprovação</div><div id="kzone-aprov"></div>
+        <button class="kadd" onclick="addCardModal('aprov')">+ Adicionar</button>
+      </div>
+      <div class="kcol" id="kcol-impr" ondrop="drop(event,'impr')" ondragover="allowDrop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)">
+        <div class="kcol-t">Impressão/Corte</div><div id="kzone-impr"></div>
+        <button class="kadd" onclick="addCardModal('impr')">+ Adicionar</button>
+      </div>
+      <div class="kcol" id="kcol-acab" ondrop="drop(event,'acab')" ondragover="allowDrop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)">
+        <div class="kcol-t">Acabamento</div><div id="kzone-acab"></div>
+        <button class="kadd" onclick="addCardModal('acab')">+ Adicionar</button>
+      </div>
+      <div class="kcol" id="kcol-entrega" ondrop="drop(event,'entrega')" ondragover="allowDrop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)">
+        <div class="kcol-t">Instalação/Entrega</div><div id="kzone-entrega"></div>
+        <button class="kadd" onclick="addCardModal('entrega')">+ Adicionar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIS (cotação, OS, previsão via bottom sheet) -->
+<div class="page" id="page-cotacao">
+  <div class="pg-title">Cotação ao Cliente</div>
+  <div class="card">
+    <div class="sec-l">Dados</div>
+    <div class="grid2">
+      <div class="field"><label>Nº cotação</label><input type="text" id="ct-num" value="COT-2024-001"></div>
+      <div class="field"><label>Validade (dias)</label><input type="number" id="ct-val" value="15" inputmode="numeric"></div>
+      <div class="field" style="grid-column:1/-1"><label>Cliente</label><input type="text" id="ct-cli"></div>
+      <div class="field" style="grid-column:1/-1"><label>Contato</label><input type="text" id="ct-tel" placeholder="Tel ou e-mail"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Itens</div>
+    <div id="ct-itens-list"></div>
+    <button class="btn" onclick="addItemCt()">+ Adicionar item</button>
+  </div>
+  <div class="card">
+    <div class="rrow"><span class="rl">Desconto (%)</span><input type="number" id="ct-desc" value="0" inputmode="decimal" style="width:70px;padding:6px 8px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:14px" oninput="calcCt()"></div>
+    <div class="rrow"><span class="rl">Pagamento</span><input type="text" id="ct-pgto" value="50% entrada + 50% entrega" style="flex:1;margin-left:10px;padding:6px 8px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:13px"></div>
+    <div class="rrow"><span class="rl">Prazo</span><input type="text" id="ct-pz" value="5 dias úteis" style="flex:1;margin-left:10px;padding:6px 8px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:13px"></div>
+    <hr class="dv">
+    <div style="text-align:center;padding:10px 0">
+      <div style="font-size:12px;color:var(--tx2);margin-bottom:4px">Total da proposta</div>
+      <div class="rprice" id="ct-total">R$ 0,00</div>
+    </div>
+  </div>
+  <button class="btn btn-p" onclick="window.print()">Imprimir / Salvar PDF</button>
+</div>
+
+<div class="page" id="page-os">
+  <div class="pg-title">Ordem de Serviço</div>
+  <div class="card">
+    <div class="sec-l">Dados da OS</div>
+    <div class="grid2">
+      <div class="field"><label>OS Nº</label><input type="text" id="os-n" value="OS-2024-001"></div>
+      <div class="field"><label>Status</label><select id="os-st"><option>Em produção</option><option>Aguardando material</option><option>Aguardando aprovação</option><option>Concluído</option><option>Cancelado</option></select></div>
+      <div class="field"><label>Abertura</label><input type="date" id="os-ab"></div>
+      <div class="field"><label>Prazo entrega</label><input type="date" id="os-pz"></div>
+      <div class="field" style="grid-column:1/-1"><label>Cotação ref.</label><input type="text" id="os-ct"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Cliente</div>
+    <div class="field"><label>Nome</label><input type="text" id="os-cli"></div>
+    <div class="field"><label>Telefone</label><input type="tel" id="os-tel" inputmode="tel"></div>
+    <div class="field"><label>Endereço de instalação</label><input type="text" id="os-end"></div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Checklist</div>
+    <div id="os-chk">
+      <div class="chk-item"><input type="checkbox" id="ck1" onchange="chkT(this)"><label for="ck1">Arte / Briefing aprovado</label></div>
+      <div class="chk-item"><input type="checkbox" id="ck2" onchange="chkT(this)"><label for="ck2">Material separado e conferido</label></div>
+      <div class="chk-item"><input type="checkbox" id="ck3" onchange="chkT(this)"><label for="ck3">Impressão / Corte realizado</label></div>
+      <div class="chk-item"><input type="checkbox" id="ck4" onchange="chkT(this)"><label for="ck4">Acabamento / Serralheria concluído</label></div>
+      <div class="chk-item"><input type="checkbox" id="ck5" onchange="chkT(this)"><label for="ck5">Controle de qualidade aprovado</label></div>
+      <div class="chk-item"><input type="checkbox" id="ck6" onchange="chkT(this)"><label for="ck6">Instalação / Entrega realizada</label></div>
+      <div class="chk-item"><input type="checkbox" id="ck7" onchange="chkT(this)"><label for="ck7">Cliente confirmou recebimento</label></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="field"><label>Observações</label><textarea id="os-obs" rows="3" style="resize:vertical"></textarea></div>
+  </div>
+  <button class="btn btn-p" onclick="window.print()">Imprimir / Salvar PDF</button>
+</div>
+
+<div class="page" id="page-previsao">
+  <div class="pg-title">Previsão de Faturamento</div>
+  <div class="card">
+    <div class="sec-l">Base automática</div>
+    <div class="rrow"><span class="rl">Custo fixo / mês</span><span class="rv" style="color:var(--bl)" id="pv-cf">—</span></div>
+    <div class="rrow"><span class="rl">Custo da hora</span><span class="rv" id="pv-hora">—</span></div>
+  </div>
+  <div class="card">
+    <div class="sec-l">Parâmetros</div>
+    <div class="grid2">
+      <div class="field"><label>Simples Nacional (%)</label><input type="number" id="pv-imp" value="6" inputmode="decimal" oninput="calcPv()"></div>
+      <div class="field"><label>Comissão (%)</label><input type="number" id="pv-com" value="4" inputmode="decimal" oninput="calcPv()"></div>
+      <div class="field"><label>Lucro mínimo (%)</label><input type="number" id="pv-lmin" value="5" inputmode="decimal" oninput="calcPv()"></div>
+      <div class="field"><label>Lucro adequado (%)</label><input type="number" id="pv-lad" value="15" inputmode="decimal" oninput="calcPv()"></div>
+      <div class="field"><label>Lucro ideal (%)</label><input type="number" id="pv-lid" value="25" inputmode="decimal" oninput="calcPv()"></div>
+      <div class="field"><label>Ociosidade (%)</label><input type="number" id="pv-oc" value="20" inputmode="decimal" oninput="calcPv()"></div>
+      <div class="field" style="grid-column:1/-1"><label>Pedidos estimados / mês</label><input type="number" id="pv-ped" value="20" inputmode="numeric" oninput="calcPv()"></div>
+    </div>
+  </div>
+  <div id="pv-cen"></div>
+  <div class="card" style="margin-top:12px"><div class="sec-l">Ticket médio necessário</div><div id="pv-tkt"></div></div>
+</div>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="bnav-btn active" onclick="pg('custos')"><span class="bi">⚙️</span><span class="bl">Custos</span></button>
+  <button class="bnav-btn" onclick="pg('orcamento')"><span class="bi">🧮</span><span class="bl">Calcular</span></button>
+  <button class="bnav-btn" onclick="pg('fluxo')"><span class="bi">💰</span><span class="bl">Caixa</span></button>
+  <button class="bnav-btn" onclick="pg('kanban')"><span class="bi">📋</span><span class="bl">Kanban</span></button>
+  <button class="bnav-btn" onclick="toggleMore()"><span class="bi">⋯</span><span class="bl">Mais</span></button>
+</nav>
+
+<div class="more-menu" id="more-menu">
+  <div class="more-item" onclick="pg('insumos');closeMore()">📦 Insumos</div>
+  <div class="more-item" onclick="pg('cotacao');closeMore()">📄 Cotação</div>
+  <div class="more-item" onclick="pg('os');closeMore()">🗂️ Ordem de Serviço</div>
+  <div class="more-item" onclick="pg('previsao');closeMore()">🎯 Previsão</div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-ov" onclick="if(event.target===this)closeModal()">
+  <div id="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-body"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn" onclick="closeModal()" style="flex:1;margin:0">Cancelar</button>
+      <button class="btn btn-p" id="modal-ok" style="flex:1;margin:0">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
+
+var cH=35.04,cM=0.584,cTot=49330,hProd=1408;
+var INS=[
+  {nome:'Lona Brilho 440g — rolo 1,52×50m',unid:'m²',preco:950,rend:76},
+  {nome:'Lona Fosca 440g — rolo 1,52×50m',unid:'m²',preco:980,rend:76},
+  {nome:'Adesivo Monomérico — rolo 1,22×50m',unid:'m²',preco:680,rend:61},
+  {nome:'Adesivo Polimérico — rolo 1,05×50m',unid:'m²',preco:950,rend:52.5},
+  {nome:'ACM 3mm — chapa 1,22×2,44m',unid:'m²',preco:220,rend:2.97},
+  {nome:'Acrílico Cristal 3mm',unid:'m²',preco:450,rend:2.97},
+  {nome:'PS 1mm — chapa 1,00×2,00m',unid:'m²',preco:85,rend:2},
+  {nome:'MDF 15mm',unid:'m²',preco:120,rend:5.06},
+  {nome:'Tubo Ferro 20×20mm',unid:'ml',preco:45,rend:6},
+  {nome:'Perfil Alumínio 30×30mm',unid:'ml',preco:28,rend:6},
+  {nome:'Fita LED 5050 (rolo 5m)',unid:'ml',preco:35,rend:5},
+  {nome:'Módulo LED letras',unid:'unid.',preco:1.8,rend:1},
+  {nome:'Tinta UV ≈200ml/m²',unid:'m²',preco:180,rend:5},
+  {nome:'Tinta Solvente ≈150ml/m²',unid:'m²',preco:95,rend:6.67}
+];
+var VENDAS=[],KANBAN={briefing:[],aprov:[],impr:[],acab:[],entrega:[]},CT=[],dCard=null;
+var deferredPrompt=null;
+
+function R(v){if(isNaN(v)||v==null)return'R$ 0,00';return'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function N(v){return isNaN(v)?'0':Math.round(v).toLocaleString('pt-BR')}
+function gv(id){return parseFloat(document.getElementById(id).value)||0}
+
+function save(){
+  try{
+    localStorage.setItem('gcv_m3',JSON.stringify({
+      c:{func:gv('c-func'),sal:gv('c-sal'),enc:gv('c-enc'),alug:gv('c-alug'),veic:gv('c-veic'),vval:gv('c-vval'),dep:gv('c-dep'),en:gv('c-en'),int:gv('c-int'),limp:gv('c-limp'),das:gv('c-das'),cont:gv('c-cont'),ipva:gv('c-ipva'),man:gv('c-man'),dias:gv('c-dias'),horas:gv('c-horas')},
+      i:INS,v:VENDAS,k:KANBAN,
+      p:{imp:gv('pv-imp'),com:gv('pv-com'),lmin:gv('pv-lmin'),lad:gv('pv-lad'),lid:gv('pv-lid'),oc:gv('pv-oc'),ped:gv('pv-ped')}
+    }));
+    document.getElementById('sbadge').textContent='Salvo ✓';
+  }catch(e){}
+}
+
+function load(){
+  try{
+    var raw=localStorage.getItem('gcv_m3');if(!raw)return;
+    var d=JSON.parse(raw);
+    if(d.c){var c=d.c;['func','sal','enc','alug','veic','vval','dep','en','int','limp','das','cont','ipva','man','dias','horas'].forEach(function(k){var el=document.getElementById('c-'+k);if(el&&c[k]!=null)el.value=c[k];});}
+    if(d.i&&d.i.length)INS=d.i;
+    if(d.v)VENDAS=d.v;
+    if(d.k){var K=d.k;['briefing','aprov','impr','acab','entrega'].forEach(function(c){if(K[c])KANBAN[c]=K[c];});}
+    if(d.p){var p=d.p;['imp','com','lmin','lad','lid','oc','ped'].forEach(function(k){var el=document.getElementById('pv-'+k);if(el&&p[k]!=null)el.value=p[k];});}
+  }catch(e){}
+}
+
+var curPage='custos',moreOpen=false;
+function pg(p){
+  document.querySelectorAll('.page').forEach(function(e){e.classList.remove('active')});
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.bnav-btn').forEach(function(e){e.classList.remove('active')});
+  var map={custos:0,orcamento:1,fluxo:2,kanban:3};
+  if(map[p]!==undefined)document.querySelectorAll('.bnav-btn')[map[p]].classList.add('active');
+  else document.querySelectorAll('.bnav-btn')[4].classList.add('active');
+  curPage=p;window.scrollTo(0,0);
+}
+function toggleMore(){moreOpen=!moreOpen;document.getElementById('more-menu').classList.toggle('open',moreOpen);}
+function closeMore(){moreOpen=false;document.getElementById('more-menu').classList.remove('open');}
+document.addEventListener('click',function(e){if(moreOpen&&!e.target.closest('.more-menu')&&!e.target.closest('.bnav-btn'))closeMore();});
+
+function calcC(){
+  var func=gv('c-func'),sal=gv('c-sal'),enc=gv('c-enc')/100;
+  var veic=gv('c-veic'),vval=gv('c-vval'),dep=gv('c-dep')/100;
+  var folha=func*sal*(1+enc),depM=(veic*vval*dep)/12;
+  var out=gv('c-alug')+gv('c-en')+gv('c-int')+gv('c-limp')+gv('c-das')+gv('c-cont')+gv('c-ipva')+gv('c-man');
+  var tot=folha+depM+out,ht=func*gv('c-dias')*gv('c-horas');
+  cH=ht>0?tot/ht:0;cM=cH/60;cTot=tot;hProd=ht;
+  document.getElementById('r-folha').textContent=R(folha);
+  document.getElementById('r-dep').textContent=R(depM);
+  document.getElementById('r-out').textContent=R(out);
+  document.getElementById('r-tot').textContent=R(tot);
+  document.getElementById('r-ht').textContent=N(ht)+' h';
+  document.getElementById('r-hora').textContent=R(cH);
+  document.getElementById('pv-cf').textContent=R(tot);
+  document.getElementById('pv-hora').textContent=R(cH);
+  calcPv();save();
+}
+
+function renderIns(){
+  var el=document.getElementById('ins-list');el.innerHTML='';
+  INS.forEach(function(ins,i){
+    var cb=ins.preco/ins.rend,cbp=cb*1.15;
+    el.innerHTML+='<div class="ins-card"><div style="flex:1;min-width:0"><div class="ins-n">'+ins.nome+'</div><div class="ins-u">'+ins.unid+' · rend: '+ins.rend+'</div></div><div style="text-align:right;margin-right:8px"><div class="ins-c">'+R(cbp)+'</div><div class="ins-u">c/ perda 15%</div></div><button class="btn btn-d" style="width:auto;padding:6px 10px;margin:0;font-size:13px" onclick="delIns('+i+')">✕</button></div>';
+  });
+  populateMat();
+}
+
+function addInsModal(){
+  document.getElementById('modal-title').textContent='Novo insumo';
+  document.getElementById('modal-body').innerHTML=
+    '<div class="field"><label>Nome</label><input id="mi-n" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px"></div>'+
+    '<div class="grid2"><div class="field"><label>Unidade</label><select id="mi-u" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px"><option>m²</option><option>ml</option><option>unid.</option></select></div>'+
+    '<div class="field"><label>Preço compra (R$)</label><input id="mi-p" type="number" inputmode="decimal" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px"></div>'+
+    '<div class="field"><label>Rendimento</label><input id="mi-r" type="number" inputmode="decimal" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px" placeholder="Ex: 76"></div></div>';
+  document.getElementById('modal-ok').onclick=function(){
+    var nome=document.getElementById('mi-n').value;
+    var preco=parseFloat(document.getElementById('mi-p').value);
+    var rend=parseFloat(document.getElementById('mi-r').value);
+    if(!nome||isNaN(preco)||isNaN(rend)||rend===0){alert('Preencha todos os campos.');return;}
+    INS.push({nome:nome,unid:document.getElementById('mi-u').value,preco:preco,rend:rend});
+    renderIns();save();closeModal();
+  };
+  openModal();
+}
+function delIns(i){if(confirm('Remover?')){INS.splice(i,1);renderIns();save();}}
+
+function populateMat(){
+  var s=document.getElementById('o-mat');if(!s)return;
+  var v=s.value;s.innerHTML='';
+  INS.forEach(function(ins){
+    var cbp=(ins.preco/ins.rend)*1.15;
+    var o=document.createElement('option');
+    o.value=cbp.toFixed(5);o.textContent=ins.nome.substring(0,28)+'… — '+R(cbp)+'/'+ins.unid;
+    if(ins.nome.length<=28)o.textContent=ins.nome+' — '+R(cbp)+'/'+ins.unid;
+    s.appendChild(o);
+  });
+  if(v)s.value=v;
+  calcO();
+}
+
+function calcO(){
+  var l=gv('o-larg'),a=gv('o-alt'),area=l*a,aP=area*1.15;
+  document.getElementById('o-area').textContent=area.toFixed(2).replace('.',',')+' m²';
+  document.getElementById('o-areap').textContent=aP.toFixed(2).replace('.',',')+' m²';
+  var mu=parseFloat(document.getElementById('o-mat').value)||0;
+  var m1=mu*aP,m2=gv('o-mat2'),ms=m1+m2;
+  var ts=(gv('o-t1')+gv('o-t2')+gv('o-t3')+gv('o-t4')+gv('o-t5'))*cM;
+  var dir=ms+ts,imp=gv('o-imp')/100,com=gv('o-com')/100,luc=gv('o-luc')/100;
+  var div=1-imp-com-luc,preco=div>0?dir/div:0;
+  document.getElementById('o-preco').textContent=R(preco);
+  document.getElementById('o-det').textContent='Margem '+Math.round(luc*100)+'% · Divisor '+div.toFixed(2).replace('.',',');
+  document.getElementById('rr-m1').textContent=R(m1);document.getElementById('rr-m2').textContent=R(m2);
+  document.getElementById('rr-ms').textContent=R(ms);document.getElementById('rr-ts').textContent=R(ts);
+  document.getElementById('rr-dir').textContent=R(dir);
+}
+
+function enviarCot(){
+  var cli=document.getElementById('o-cli').value,desc=document.getElementById('o-desc').value||'Serviço';
+  var preco=parseFloat(document.getElementById('o-preco').textContent.replace(/[R$\s.]/g,'').replace(',','.'))||0;
+  if(cli)document.getElementById('ct-cli').value=cli;
+  CT.push({desc:desc,qtd:1,unit:preco});renderCt();pg('cotacao');
+}
+function copiarPreco(){var p=document.getElementById('o-preco').textContent;try{navigator.clipboard.writeText(p).then(function(){alert('Copiado: '+p)});}catch(e){alert(p);}}
+
+function addVendaModal(){
+  var td=new Date().toISOString().split('T')[0];
+  document.getElementById('modal-title').textContent='Nova venda';
+  document.getElementById('modal-body').innerHTML=
+    '<div class="grid2">'+
+    '<div class="field"><label>Data</label><input id="vd-d" type="date" value="'+td+'" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px"></div>'+
+    '<div class="field"><label>Status</label><select id="vd-s" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px"><option>Recebido</option><option>Pendente</option><option>Cancelado</option></select></div></div>'+
+    '<div class="field"><label>Cliente</label><input id="vd-c" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px"></div>'+
+    '<div class="field"><label>Serviço</label><input id="vd-sv" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px"></div>'+
+    '<div class="grid3">'+
+    '<div class="field"><label>Valor (R$)</label><input id="vd-v" type="number" inputmode="decimal" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px"></div>'+
+    '<div class="field"><label>Custo mat.</label><input id="vd-cm" type="number" inputmode="decimal" value="0" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px"></div>'+
+    '<div class="field"><label>Custo tempo</label><input id="vd-ct" type="number" inputmode="decimal" value="0" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px"></div></div>';
+  document.getElementById('modal-ok').onclick=function(){
+    var cli=document.getElementById('vd-c').value,val=parseFloat(document.getElementById('vd-v').value);
+    if(!cli||isNaN(val)){alert('Preencha cliente e valor.');return;}
+    var dt=new Date(document.getElementById('vd-d').value+'T00:00:00');
+    VENDAS.push({data:dt.toLocaleDateString('pt-BR'),cli:cli,serv:document.getElementById('vd-sv').value,val:val,cm:parseFloat(document.getElementById('vd-cm').value)||0,ct:parseFloat(document.getElementById('vd-ct').value)||0,st:document.getElementById('vd-s').value});
+    renderVendas();save();closeModal();
+  };
+  openModal();
+}
+
+function renderVendas(){
+  var el=document.getElementById('vendas-list');
+  if(!VENDAS.length){el.innerHTML='<div style="text-align:center;color:var(--tx3);padding:32px">Nenhuma venda registrada.</div>';document.getElementById('f-fat').textContent='R$ 0';document.getElementById('f-luc').textContent='R$ 0';document.getElementById('f-cust').textContent='R$ 0';document.getElementById('f-mg').textContent='0%';return;}
+  el.innerHTML='';var fat=0,cust=0,luc=0;
+  VENDAS.forEach(function(v,i){
+    var cd=v.cm+v.ct,lv=v.val-cd,mg=v.val>0?lv/v.val*100:0;
+    fat+=v.val;cust+=cd;luc+=lv;
+    var sc=v.st==='Recebido'?'bg':v.st==='Cancelado'?'br':'ba';
+    el.innerHTML+='<div class="venda-card"><div class="venda-head"><div><div class="venda-cli">'+v.cli+'</div><div style="font-size:11px;color:var(--tx3)">'+v.data+'</div></div><span class="badge '+sc+'">'+v.st+'</span></div>'+
+      '<div class="venda-serv">'+v.serv+'</div>'+
+      '<div class="venda-row"><span>Valor</span><span class="venda-val">'+R(v.val)+'</span></div>'+
+      '<div class="venda-row"><span>Lucro</span><span style="font-weight:600;color:var(--gn)">'+R(lv)+' ('+Math.round(mg)+'%)</span></div>'+
+      '<div style="margin-top:8px"><button class="btn btn-d" style="width:auto;padding:6px 14px;margin:0;font-size:12px" onclick="delVenda('+i+')">Remover</button></div></div>';
+  });
+  document.getElementById('f-fat').textContent=R(fat);document.getElementById('f-luc').textContent=R(luc);
+  document.getElementById('f-cust').textContent=R(cust);document.getElementById('f-mg').textContent=(fat>0?Math.round(luc/fat*100):0)+'%';
+}
+function delVenda(i){if(confirm('Remover?')){VENDAS.splice(i,1);renderVendas();save();}}
+
+function addCardModal(col){
+  var nomes={briefing:'Briefing & Arte',aprov:'Aprovação',impr:'Impressão/Corte',acab:'Acabamento',entrega:'Instalação/Entrega'};
+  document.getElementById('modal-title').textContent='Novo card — '+nomes[col];
+  document.getElementById('modal-body').innerHTML=
+    '<div class="field"><label>Cliente / serviço</label><input id="kc-t" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px" placeholder="Ex: João — Fachada ACM"></div>'+
+    '<div class="field"><label>Observação (opcional)</label><input id="kc-o" style="width:100%;padding:10px 12px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:15px" placeholder="Prazo, OS, etc."></div>';
+  document.getElementById('modal-ok').onclick=function(){
+    var txt=document.getElementById('kc-t').value;if(!txt){alert('Informe o cliente/serviço.');return;}
+    KANBAN[col].push({id:'k'+Date.now(),t:txt,o:document.getElementById('kc-o').value});
+    renderKanban();save();closeModal();
+  };
+  openModal();
+}
+
+function renderKanban(){
+  ['briefing','aprov','impr','acab','entrega'].forEach(function(col){
+    var z=document.getElementById('kzone-'+col);z.innerHTML='';
+    (KANBAN[col]||[]).forEach(function(c){
+      z.innerHTML+='<div class="kcard" draggable="true" id="'+c.id+'" ondragstart="dStart(event,\''+col+'\',\''+c.id+'\')">'+
+        '<div class="kcard-t">'+c.t+'</div>'+(c.o?'<div class="kcard-s">'+c.o+'</div>':'')+
+        '<button class="btn btn-d" style="width:auto;padding:4px 10px;margin-top:6px;font-size:11px" onclick="delCard(\''+col+'\',\''+c.id+'\');event.stopPropagation()">Remover</button></div>';
+    });
+  });
+}
+function dStart(e,col,id){dCard={col:col,id:id};e.dataTransfer.setData('text',id);}
+function allowDrop(e){e.preventDefault();}
+function dragEnter(e){e.currentTarget.classList.add('drag-over');}
+function dragLeave(e){if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.classList.remove('drag-over');}
+function drop(e,tc){
+  e.preventDefault();e.currentTarget.classList.remove('drag-over');
+  if(!dCard||dCard.col===tc)return;
+  var idx=(KANBAN[dCard.col]||[]).findIndex(function(c){return c.id===dCard.id});
+  if(idx<0)return;
+  KANBAN[tc].push(KANBAN[dCard.col].splice(idx,1)[0]);
+  renderKanban();save();dCard=null;
+}
+function delCard(col,id){if(confirm('Remover?')){KANBAN[col]=KANBAN[col].filter(function(c){return c.id!==id});renderKanban();save();}}
+
+function addItemCt(){CT.push({desc:'',qtd:1,unit:0});renderCt();}
+function renderCt(){
+  var el=document.getElementById('ct-itens-list');el.innerHTML='';
+  CT.forEach(function(it,i){
+    el.innerHTML+='<div class="card" style="margin-bottom:8px;padding:10px 12px">'+
+      '<div class="field" style="margin-bottom:6px"><label>Descrição</label><input style="width:100%;padding:8px 10px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:14px" value="'+it.desc+'" oninput="CT['+i+'].desc=this.value"></div>'+
+      '<div class="grid2"><div class="field"><label>Qtd</label><input type="number" inputmode="decimal" style="width:100%;padding:8px 10px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:14px" value="'+it.qtd+'" oninput="CT['+i+'].qtd=parseFloat(this.value)||1;calcCt()"></div>'+
+      '<div class="field"><label>Unit. (R$)</label><input type="number" inputmode="decimal" style="width:100%;padding:8px 10px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--tx);font-size:14px" value="'+it.unit+'" oninput="CT['+i+'].unit=parseFloat(this.value)||0;calcCt()"></div></div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--tx2)">Total: <strong>'+R((it.unit||0)*(it.qtd||1))+'</strong></span>'+
+      '<button class="btn btn-d" style="width:auto;padding:5px 12px;margin:0;font-size:12px" onclick="CT.splice('+i+',1);renderCt()">Remover</button></div></div>';
+  });calcCt();
+}
+function calcCt(){
+  var sub=CT.reduce(function(a,it){return a+(it.unit||0)*(it.qtd||1)},0);
+  var desc=gv('ct-desc')/100;
+  document.getElementById('ct-total').textContent=R(sub*(1-desc));
+}
+
+function chkT(el){el.closest('.chk-item').classList.toggle('done',el.checked);}
+
+function calcPv(){
+  var cf=cTot,imp=gv('pv-imp')/100,com=gv('pv-com')/100;
+  var lmin=gv('pv-lmin')/100,lad=gv('pv-lad')/100,lid=gv('pv-lid')/100;
+  var oc=gv('pv-oc')/100,ped=gv('pv-ped')||20,dias=22;
+  var dm=1-imp-com-lmin,da=1-imp-com-lad,di=1-imp-com-lid;
+  var fmo=(dm>0?cf/dm:0)/(1-oc),fao=(da>0?cf/da:0)/(1-oc),fio=(di>0?cf/di:0)/(1-oc);
+  document.getElementById('pv-cen').innerHTML=
+    '<div class="scen" style="background:var(--rd-bg);border-color:var(--rd-br)"><div class="slbl" style="color:var(--rd)"><span class="sdot" style="background:var(--rd)"></span>Mínimo — '+Math.round(lmin*100)+'% lucro</div><div class="sval">'+R(fmo)+'<span style="font-size:14px;font-weight:400">/mês</span></div><div style="font-size:11px;color:var(--tx2)">R$ '+N(fmo/dias)+'/dia · ticket: '+R(fmo/ped)+'</div></div>'+
+    '<div class="scen" style="background:var(--am-bg);border-color:var(--am-br)"><div class="slbl" style="color:var(--am)"><span class="sdot" style="background:var(--am)"></span>Adequado — '+Math.round(lad*100)+'% lucro</div><div class="sval">'+R(fao)+'<span style="font-size:14px;font-weight:400">/mês</span></div><div style="font-size:11px;color:var(--tx2)">R$ '+N(fao/dias)+'/dia · ticket: '+R(fao/ped)+'</div></div>'+
+    '<div class="scen" style="background:var(--gn-bg);border-color:var(--gn-br)"><div class="slbl" style="color:var(--gn)"><span class="sdot" style="background:var(--gn)"></span>Ideal — '+Math.round(lid*100)+'% lucro</div><div class="sval">'+R(fio)+'<span style="font-size:14px;font-weight:400">/mês</span></div><div style="font-size:11px;color:var(--tx2)">R$ '+N(fio/dias)+'/dia · ticket: '+R(fio/ped)+'</div></div>';
+  document.getElementById('pv-tkt').innerHTML=
+    '<div class="rrow"><span class="rl">Mínimo</span><span class="rv" style="color:var(--rd)">'+R(fmo/ped)+'</span></div>'+
+    '<div class="rrow"><span class="rl">Adequado</span><span class="rv" style="color:var(--am)">'+R(fao/ped)+'</span></div>'+
+    '<div class="rrow"><span class="rl">Ideal</span><span class="rv" style="color:var(--gn)">'+R(fio/ped)+'</span></div>';
+  save();
+}
+
+function openModal(){document.getElementById('modal-ov').classList.add('open');}
+function closeModal(){document.getElementById('modal-ov').classList.remove('open');}
+
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('install-banner').classList.add('show');
+});
+function installApp(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){deferredPrompt=null;document.getElementById('install-banner').classList.remove('show');});
+}
+
+var td=new Date().toISOString().split('T')[0];
+var pz=new Date();pz.setDate(pz.getDate()+7);
+document.getElementById('os-ab').value=td;
+document.getElementById('os-pz').value=pz.toISOString().split('T')[0];
+
+load();
+renderIns();
+calcC();
+calcO();
+renderVendas();
+renderKanban();
+addItemCt();
+calcPv();
+</script>
+</body>
+</html>
